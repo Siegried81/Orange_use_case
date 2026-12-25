@@ -1,4 +1,4 @@
-# Innovation Radar — Orange Business
+# Innovation Radar: Orange Business
 
 Signal-driven Opportunity Space detection pipeline, built for a BeCode AI & Data Science
 bootcamp client project with Orange Business. Scans market signals (news, research, regulation,
@@ -85,7 +85,7 @@ python radar_cli.py all           # full pipeline (uses LLM quota)
 python -m streamlit run dashboard/streamlit_app.py --server.address=127.0.0.1
 ```
 
-No Groq key? Install Ollama locally and set LLM_PROVIDER=auto – the client falls back to it automatically.
+No Groq key? Install Ollama locally and set LLM_PROVIDER=auto: the client falls back to it automatically.
 
 ---
 
@@ -126,7 +126,7 @@ SAMBANOVA_API_KEY=              # optional
 NEWSAPI_AI_KEY=                 # optional
 ```
 
-Any cloud LLM key can be left blank – `auto` mode skips that provider and falls through to the next one. Only `GROQ_API_KEY` is effectively required for a useful run.
+Any cloud LLM key can be left blank: `auto` mode skips that provider and falls through to the next one. Only `GROQ_API_KEY` is effectively required for a useful run.
 
 ---
 
@@ -164,48 +164,48 @@ python -m streamlit run dashboard/streamlit_app.py --server.address=127.0.0.1
 ## Key Design Decisions
 * **One source of truth for verticals** (`config.VERTICAL_SEEDS`)
 * **Closed taxonomies** for Use Case / Technology, extensible via approved proposals
-* **Score each OS on its own linked signals** – not the whole vertical
-* **Duplicate triples are impossible** – check + DB unique index
-* **Existing OS stay fresh without burning LLM quota** – `--refresh` recomputes deterministic fields
-* **Urgency scales dynamically** – 95th percentile of weighted urgent signals, recalculated each run
-* **Novelty feeds both urgency and attractiveness** – intentional, not double‑counting
-* **Grounded scoring** – Right‑to‑win and Strategic Relevance are based on Orange Business's real API catalog, named customers, and analyst recognition
-* **Audit trail, never overwrite** – `scores` and `right_to_win_scores` always INSERT
-* **Resilience over completeness** – every external call is wrapped so one source failure doesn't crash the run
+* **Score each OS on its own linked signals**: not the whole vertical
+* **Duplicate triples are impossible**: check + DB unique index
+* **Existing OS stay fresh without burning LLM quota**: `--refresh` recomputes deterministic fields
+* **Urgency scales dynamically**: 95th percentile of weighted urgent signals, recalculated each run
+* **Novelty feeds both urgency and attractiveness**: intentional, not double‑counting
+* **Grounded scoring**: Right‑to‑win and Strategic Relevance are based on Orange Business's real API catalog, named customers, and analyst recognition
+* **Audit trail, never overwrite**: `scores` and `right_to_win_scores` always INSERT
+* **Resilience over completeness**: every external call is wrapped so one source failure doesn't crash the run
 
 ---
 
 ## Key features that make this tool unique
 
-* **Multi‑provider LLM fallback** – the pipeline automatically rotates across Groq → Cerebras → SambaNova → Ollama, ensuring it never halts due to a single provider's rate limit. This is rare in a bootcamp project and gives real production‑grade resilience.
-* **Self‑extending taxonomy** – new terms are discovered from signals, enter a watchlist, and only become official after human approval. The system grows with the data, not via manual config editing.
-* **Explainable scoring** – every score is computed on signals linked to the specific Opportunity Space, and each OS carries a textual justification. The output is transparent, not a black box.
-* **Living urgency** – the urgency score is recalibrated against the current population (95th percentile of weighted urgent signals) on every run, so the radar reflects the current market context rather than a static snapshot.
-* **Duplicate‑proof by design** – a database‑level `UNIQUE(vertical, use_case, technology)` index makes it impossible to register the same opportunity twice under different labels, even if the application‑level check fails.
+* **Multi‑provider LLM fallback**: the pipeline automatically rotates across Groq → Cerebras → SambaNova → Ollama, ensuring it never halts due to a single provider's rate limit. This is rare in a bootcamp project and gives real production‑grade resilience.
+* **Self‑extending taxonomy**: new terms are discovered from signals, enter a watchlist, and only become official after human approval. The system grows with the data, not via manual config editing.
+* **Explainable scoring**: every score is computed on signals linked to the specific Opportunity Space, and each OS carries a textual justification. The output is transparent, not a black box.
+* **Living urgency**: the urgency score is recalibrated against the current population (95th percentile of weighted urgent signals) on every run, so the radar reflects the current market context rather than a static snapshot.
+* **Duplicate‑proof by design**: a database‑level `UNIQUE(vertical, use_case, technology)` index makes it impossible to register the same opportunity twice under different labels, even if the application‑level check fails.
 
 ---
 
 ## Known Limitations
 
-* `--refresh` doesn't re‑attach signals – run `radar_cli.py link` first if new signals arrived
-* LLM fallback to neutral scores when quota exhausted – check console for "LLM scoring unavailable"
+* `--refresh` doesn't re‑attach signals: run `radar_cli.py link` first if new signals arrived
+* LLM fallback to neutral scores when quota exhausted: check console for "LLM scoring unavailable"
 * `novelty_momentum` is only meaningful after several weeks of ingest history
 * Recalibrate `MARKET_SIGNAL_CAP` / `SOURCE_DIVERSITY_CAP` with `calibrate` after meaningful changes
-* **Pipeline runs locally** – currently operates on a local machine with a local `radar.db`; it is not 24/7 cloud‑hosted, and updates require manual execution.
-* **LLM quota is the bottleneck** – when the free tier is exhausted, evidence_quality and strategic_relevance fall back to neutral values that need re‑scoring later.
-* **Some verticals have sparse coverage** – e.g. Healthcare, Natural Resources – leading to less reliable scores for those segments.
-* **Scoring weights are manual** – the 30/20/25/10/15% split is a judgment call; with more data, they should be statistically derived.
+* **Pipeline runs locally**: currently operates on a local machine with a local `radar.db`; it is not 24/7 cloud‑hosted, and updates require manual execution.
+* **LLM quota is the bottleneck**: when the free tier is exhausted, evidence_quality and strategic_relevance fall back to neutral values that need re‑scoring later.
+* **Some verticals have sparse coverage**: e.g. Healthcare, Natural Resources, leading to less reliable scores for those segments.
+* **Scoring weights are manual**: the 30/20/25/10/15% split is a judgment call; with more data, they should be statistically derived.
 
 ---
 
 ## Next Steps
 
-1. **Deploy to cloud** – containerise the pipeline (Docker) and host the database (e.g. Azure SQL/PostgreSQL) so the dashboard becomes always available and automatically updated via scheduled runs (GitHub Actions or cron).
-2. **Integrate internal data** – use Orange's CRM (customer overlap, pipeline value) to refine the Right‑to‑win calibration, as requested in the brief.
-3. **Automate refresh cycles** – trigger `link` + `--refresh` automatically after each ingest so scores update without manual intervention.
-4. **Add review UI** – embed the taxonomy proposal approval directly into the Streamlit dashboard instead of requiring CLI usage.
-5. **Improve source coverage** – add more data sources for verticals with weak signal volume, or refine queries to reduce noise.
-6. **Recalibrate weights** – after collecting several runs, derive the attractiveness weights statistically rather than keeping them manually tuned.  
+1. **Deploy to cloud**: containerise the pipeline (Docker) and host the database (e.g. Azure SQL/PostgreSQL) so the dashboard becomes always available and automatically updated via scheduled runs (GitHub Actions or cron).
+2. **Integrate internal data**: use Orange's CRM (customer overlap, pipeline value) to refine the Right‑to‑win calibration, as requested in the brief.
+3. **Automate refresh cycles**: trigger `link` + `--refresh` automatically after each ingest so scores update without manual intervention.
+4. **Add review UI**: embed the taxonomy proposal approval directly into the Streamlit dashboard instead of requiring CLI usage.
+5. **Improve source coverage**: add more data sources for verticals with weak signal volume, or refine queries to reduce noise.
+6. **Recalibrate weights**: after collecting several runs, derive the attractiveness weights statistically rather than keeping them manually tuned.  
 
 <br>
 
